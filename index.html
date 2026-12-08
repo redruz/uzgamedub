@@ -34,7 +34,9 @@
   <style>
     html {
       scroll-behavior: smooth;
+      scroll-padding-top: 5.5rem;
       font-family: 'Inter', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
     body {
       background-color: #0d0e12;
@@ -87,17 +89,17 @@
 <body class="min-h-screen flex flex-col antialiased selection:bg-amber-400/25 selection:text-amber-200">
 
   <!-- Toast Container -->
-  <div id="toast-container" class="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+  <div id="toast-container" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-4 z-[100] flex flex-col gap-2 sm:max-w-sm sm:w-full pointer-events-none"></div>
 
   <!-- Top Brand Accent Line (Uzbek Gold & Samarkand Teal) -->
   <div class="h-1 w-full bg-gradient-to-r from-[#2dd4bf] via-[#e5a93c] to-[#2dd4bf]"></div>
 
   <!-- Header -->
   <header class="glass-bar sticky top-0 z-40 border-b border-[#282c3a]">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2.5">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-3">
       <!-- Custom Hand-Crafted Brand Logo -->
-      <a href="#top" class="flex items-center gap-2.5 shrink-0 group">
-        <svg class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 transition-transform group-hover:scale-105" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <a href="#top" class="flex items-center gap-2 sm:gap-2.5 min-w-0 shrink-0 group">
+        <svg class="w-8 h-8 sm:w-10 sm:h-10 shrink-0 transition-transform group-hover:scale-105" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <!-- Uzbek Geometric Octagram / Diamond Frame -->
           <rect x="4" y="4" width="36" height="36" rx="9" fill="#1b1e28" stroke="#e5a93c" stroke-width="1.8"/>
           <path d="M22 7L26.5 11.5H32.5V17.5L37 22L32.5 26.5V32.5H26.5L22 37L17.5 32.5H11.5V26.5L7 22L11.5 17.5V11.5H17.5L22 7Z" fill="#15171e" stroke="#2dd4bf" stroke-opacity="0.45" stroke-width="1.2"/>
@@ -111,7 +113,7 @@
           <path d="M18 13.2V14.8M22 11.8V14.8M26 13.2V14.8" stroke="#2dd4bf" stroke-width="1.8" stroke-linecap="round"/>
         </svg>
         <div class="leading-none">
-          <span class="font-display text-lg sm:text-xl font-bold tracking-tight text-white">Uzgame<span class="text-[#e5a93c]">Dub</span></span>
+          <span class="font-display text-base sm:text-xl font-bold tracking-tight text-white">Uzgame<span class="text-[#e5a93c]">Dub</span></span>
           <span class="hidden sm:block text-[10px] tracking-widest uppercase text-slate-400 mt-0.5 font-medium">Toshkent Dublyaj &amp; Do'kon</span>
         </div>
       </a>
@@ -131,32 +133,32 @@
       </div>
 
       <!-- Actions -->
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button id="fav-filter-btn" type="button" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-[#15171e] hover:bg-[#1b1e28] border border-[#282c3a] text-slate-200 text-xs sm:text-sm font-medium transition" title="Sevimlilar">
-          <svg class="w-4 h-4 text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+        <button id="fav-filter-btn" type="button" class="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-2 min-h-[40px] rounded-xl bg-[#15171e] hover:bg-[#1b1e28] border border-[#282c3a] text-slate-200 text-xs sm:text-sm font-medium transition" title="Sevimlilar" aria-label="Sevimlilar">
+          <svg class="w-4 h-4 text-rose-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 9 6.2c1.4 0 2.5.7 3 1.7.5-1 1.6-1.7 3-1.7a4.3 4.3 0 0 1 4.5 4.3c0 5.4-7.5 10-7.5 10z" stroke-linejoin="round"/>
           </svg>
           <span class="hidden lg:inline">Sevimlilar</span>
           <span id="fav-count" class="px-1.5 py-0.5 text-[11px] font-bold rounded-md bg-[#232734] text-slate-200">0</span>
         </button>
 
-        <button id="auth-open-btn" type="button" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-[#15171e] hover:bg-[#1b1e28] border border-[#282c3a] text-slate-200 text-xs sm:text-sm font-medium transition" title="Akkaunt">
-          <svg class="w-4 h-4 text-[#2dd4bf]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button id="auth-open-btn" type="button" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 min-h-[40px] rounded-xl bg-[#15171e] hover:bg-[#1b1e28] border border-[#282c3a] text-slate-200 text-xs sm:text-sm font-medium transition" title="Akkaunt" aria-label="Akkaunt">
+          <svg class="w-4 h-4 text-[#2dd4bf] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
           </svg>
-          <span id="auth-btn-label" class="hidden sm:inline">Kirish / Ro'yxatdan o'tish</span>
+          <span id="auth-btn-label" class="hidden sm:inline max-w-[140px] truncate">Kirish</span>
         </button>
 
-        <button id="orders-open-btn" type="button" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-[#15171e] hover:bg-[#1b1e28] border border-[#282c3a] text-slate-200 text-xs sm:text-sm font-medium transition" title="Kalitlarim">
-          <svg class="w-4 h-4 text-[#e5a93c]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button id="orders-open-btn" type="button" class="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-2 min-h-[40px] rounded-xl bg-[#15171e] hover:bg-[#1b1e28] border border-[#282c3a] text-slate-200 text-xs sm:text-sm font-medium transition" title="Kalitlarim" aria-label="Kalitlarim">
+          <svg class="w-4 h-4 text-[#e5a93c] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="7.5" cy="15.5" r="4.5"/><path d="M11 12l9-9M17 6l2.5 2.5M14.5 8.5L17 11" stroke-linecap="round"/>
           </svg>
           <span class="hidden lg:inline">Kalitlarim</span>
           <span id="orders-count" class="px-1.5 py-0.5 text-[11px] font-bold rounded-md bg-[#232734] text-slate-200">0</span>
         </button>
 
-        <button id="cart-open-btn" type="button" class="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-2 rounded-xl bg-[#e5a93c] hover:bg-[#eab653] text-[#0d0e12] font-bold text-xs sm:text-sm transition">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <button id="cart-open-btn" type="button" class="flex items-center gap-1 sm:gap-2 px-2.5 sm:px-3.5 py-2 min-h-[40px] rounded-xl bg-[#e5a93c] hover:bg-[#eab653] text-[#0d0e12] font-bold text-xs sm:text-sm transition" aria-label="Savat">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <path d="M6 7h12l-1 12H7L6 7z" stroke-linejoin="round"/><path d="M9 7V5.5a3 3 0 0 1 6 0V7" stroke-linecap="round"/>
           </svg>
           <span class="hidden sm:inline">Savat</span>
@@ -166,15 +168,18 @@
     </div>
 
     <!-- Mobile Search -->
-    <div class="md:hidden px-4 pb-3">
+    <div class="md:hidden px-3 sm:px-4 pb-3">
       <div class="relative">
         <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 1 1 0 15 7.5 7.5 0 0 1 0-15Zm0 2.2a5.3 5.3 0 1 0 0 10.6 5.3 5.3 0 0 0 0-10.6Zm4.2 10.9 1.4-1.4 5.1 5.1-1.4 1.4-5.1-5.1Z"/></svg>
         <input
           id="mobile-search"
           type="text"
           placeholder="O'yin nomi yoki janrni yozing..."
-          class="w-full bg-[#15171e] border border-[#282c3a] focus:border-[#e5a93c] rounded-xl pl-10 pr-4 py-2 text-sm text-white placeholder-slate-500 outline-none transition"
+          class="w-full bg-[#15171e] border border-[#282c3a] focus:border-[#e5a93c] rounded-xl pl-10 pr-10 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition"
         />
+        <button id="mobile-clear-search-btn" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1.5" aria-label="Qidiruvni tozalash">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="m5.6 4.2 6.4 6.4 6.4-6.4 1.4 1.4-6.4 6.4 6.4 6.4-1.4 1.4-6.4-6.4-6.4 6.4-1.4-1.4 6.4-6.4-6.4-6.4 1.4-1.4Z"/></svg>
+        </button>
       </div>
     </div>
   </header>
@@ -210,12 +215,12 @@
                 UzgameDub — sevimli kompyuter o'yinlaringizning o'zbekcha matnli tarjimalari va ilk o'zbekcha ovozli dublyaj to'plamlari jamlangan do'kon. Eslatma: dublyajda muammolar bo'lishi mumkin.
               </p>
 
-              <div class="flex flex-wrap items-center gap-3 pt-1">
-                <a href="#catalog" class="inline-flex items-center gap-2 px-5 py-2.5 sm:py-3 rounded-xl bg-[#e5a93c] hover:bg-[#eab653] text-[#0d0e12] font-bold text-sm transition">
+              <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 pt-1">
+                <a href="#catalog" class="inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[44px] rounded-xl bg-[#e5a93c] hover:bg-[#eab653] text-[#0d0e12] font-bold text-sm transition">
                   <span>Katalogni ochish</span>
                   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="m14 4-1.5 1.5 5.4 5.5H2v2h15.9l-5.4 5.5L14 20l8-8-8-8Z"/></svg>
                 </a>
-                <button id="hero-dub-filter-btn" type="button" class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl bg-[#1b1e28] hover:bg-[#232735] text-white font-semibold text-sm border border-[#34394c] transition">
+                <button id="hero-dub-filter-btn" type="button" class="inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-3 min-h-[44px] rounded-xl bg-[#1b1e28] hover:bg-[#232735] text-white font-semibold text-sm border border-[#34394c] transition">
                   <svg class="w-4 h-4 text-[#2dd4bf]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1" stroke-linecap="round"/></svg>
                   <span>Faqat Ovozli Dublyajlar</span>
                 </button>
@@ -238,9 +243,9 @@
                   <div class="min-w-0 flex-1">
                     <h2 class="font-display text-sm sm:text-base font-bold text-white leading-snug line-clamp-2">The Elder Scrolls V: Skyrim</h2>
                     <p class="text-xs text-slate-400 mt-1">Tarjima + Ovozli Dublyaj &bull; PC</p>
-                    <div class="flex items-center justify-between gap-2 mt-2.5">
-                      <span class="text-sm font-extrabold text-white">149 000 so'm</span>
-                      <button id="hero-featured-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#2dd4bf]/15 hover:bg-[#2dd4bf]/25 text-[#2dd4bf] text-xs font-bold border border-[#2dd4bf]/30 transition">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mt-2.5">
+                      <span class="text-sm font-extrabold text-white whitespace-nowrap">149 000 so'm</span>
+                      <button id="hero-featured-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[34px] rounded-lg bg-[#2dd4bf]/15 hover:bg-[#2dd4bf]/25 text-[#2dd4bf] text-xs font-bold border border-[#2dd4bf]/30 transition">
                         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M12 5c5.8 0 9.5 7 9.5 7s-3.7 7-9.5 7S2.5 12 2.5 12 6.2 5 12 5Zm0 2.2C8.4 7.2 5.7 10.8 5 12c.7 1.2 3.4 4.8 7 4.8s6.3-3.6 7-4.8c-.7-1.2-3.4-4.8-7-4.8Zm0 1.8a3 3 0 1 1 0 6 3 3 0 0 1 0-6Z"/></svg>
                         <span>Ko'rish</span>
                       </button>
@@ -253,7 +258,7 @@
         </div>
 
         <!-- Compact Studio Trust Strip (Clean, non-bulky) -->
-        <div class="mt-4 flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-xl bg-[#15171e]/80 border border-[#282c3a] text-xs text-slate-300">
+        <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-center lg:justify-between gap-2.5 sm:gap-3 px-4 py-3 rounded-xl bg-[#15171e]/80 border border-[#282c3a] text-xs text-slate-300">
           <div class="flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-[#e5a93c]"></span>
             <span><strong>Eslatma:</strong> Dublyajda muammolar bo'lishi mumkin</span>
@@ -290,36 +295,36 @@
       <div class="bg-[#15171e] border border-[#282c3a] rounded-2xl p-3.5 sm:p-4 mb-6 space-y-3.5">
         <div id="genre-pills" class="flex flex-wrap gap-2"></div>
 
-        <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#282c3a]">
-          <div class="flex flex-wrap items-center gap-2.5">
-            <select id="translation-filter" class="bg-[#0d0e12] border border-[#282c3a] text-slate-200 text-xs sm:text-sm rounded-xl px-3 py-2 outline-none focus:border-[#e5a93c]">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-3 border-t border-[#282c3a]">
+          <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+            <select id="translation-filter" class="flex-1 sm:flex-initial min-w-[165px] bg-[#0d0e12] border border-[#282c3a] text-slate-200 text-xs sm:text-sm rounded-xl px-3 py-2.5 min-h-[40px] outline-none focus:border-[#e5a93c]">
               <option value="all">Barcha tarjima turlari</option>
               <option value="dub">To'liq Ovozli Dublyaj</option>
               <option value="sub">Subtitr + Interfeys</option>
             </select>
 
-            <label class="inline-flex items-center gap-2 cursor-pointer select-none text-xs sm:text-sm text-slate-300 bg-[#0d0e12] border border-[#282c3a] px-3 py-2 rounded-xl hover:border-slate-600">
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none text-xs sm:text-sm text-slate-300 bg-[#0d0e12] border border-[#282c3a] px-3 py-2.5 min-h-[40px] rounded-xl hover:border-slate-600">
               <input id="discount-only-cb" type="checkbox" class="accent-[#e5a93c] w-4 h-4 rounded" />
               <span>Chegirmadagilar</span>
             </label>
 
-            <button id="reset-filters-btn" type="button" class="hidden inline-flex items-center gap-1 text-xs font-semibold text-[#e5a93c] hover:underline underline-offset-4">
+            <button id="reset-filters-btn" type="button" class="hidden inline-flex items-center gap-1 text-xs font-semibold text-[#e5a93c] hover:underline underline-offset-4 py-1.5">
               <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M12 3a9 9 0 0 1 7.1 3.5L22 3.6V11h-7.4l2.9-2.9A6.8 6.8 0 0 0 5.4 11H3.2A9 9 0 0 1 12 3Zm8.8 10A9 9 0 0 1 4.9 17.5L2 20.4V13h7.4l-2.9 2.9A6.8 6.8 0 0 0 18.6 13h2.2Z"/></svg>
               <span>Filtrlarni tozalash</span>
             </button>
           </div>
 
-          <div class="flex items-center gap-2">
-            <div class="flex items-center bg-[#0d0e12] border border-[#282c3a] rounded-xl p-0.5">
-              <button id="view-grid-btn" type="button" title="Karta ko'rinishi" class="p-1.5 rounded-lg bg-[#e5a93c] text-[#0d0e12] transition">
+          <div class="flex items-center justify-between sm:justify-end gap-2">
+            <div class="flex items-center bg-[#0d0e12] border border-[#282c3a] rounded-xl p-0.5 shrink-0">
+              <button id="view-grid-btn" type="button" title="Karta ko'rinishi" aria-label="Karta ko'rinishi" class="p-2 rounded-lg bg-[#e5a93c] text-[#0d0e12] transition">
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M3 3h8v8H3V3Zm10 0h8v8h-8V3ZM3 13h8v8H3v-8Zm10 0h8v8h-8v-8ZM5 5v4h4V5H5Zm10 0v4h4V5h-4ZM5 15v4h4v-4H5Zm10 0v4h4v-4h-4Z"/></svg>
               </button>
-              <button id="view-list-btn" type="button" title="Ro'yxat ko'rinishi" class="p-1.5 rounded-lg text-slate-400 hover:text-white transition">
+              <button id="view-list-btn" type="button" title="Ro'yxat ko'rinishi" aria-label="Ro'yxat ko'rinishi" class="p-2 rounded-lg text-slate-400 hover:text-white transition">
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M3 4h3v3H3V4Zm5 0h13v3H8V4ZM3 10.5h3v3H3v-3Zm5 0h13v3H8v-3ZM3 17h3v3H3v-3Zm5 0h13v3H8v-3Z"/></svg>
               </button>
             </div>
             <span class="text-xs text-slate-400 hidden sm:inline">Saralash:</span>
-            <select id="sort-select" class="bg-[#0d0e12] border border-[#282c3a] text-slate-200 text-xs sm:text-sm rounded-xl px-3 py-2 outline-none focus:border-[#e5a93c]">
+            <select id="sort-select" class="flex-1 sm:flex-initial bg-[#0d0e12] border border-[#282c3a] text-slate-200 text-xs sm:text-sm rounded-xl px-3 py-2.5 min-h-[40px] outline-none focus:border-[#e5a93c]">
               <option value="featured">Tavsiya etilgan</option>
               <option value="price-asc">Arzondan qimmatga</option>
               <option value="price-desc">Qimmatdan arzonga</option>
@@ -395,15 +400,15 @@
   </footer>
 
   <!-- Game Detail Modal -->
-  <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#15171e] border border-[#2f3445] rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto custom-scroll shadow-2xl">
+  <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-[#15171e] border border-[#2f3445] rounded-2xl max-w-3xl w-full max-h-[90dvh] overflow-y-auto custom-scroll shadow-2xl">
       <div id="detail-modal-body"></div>
     </div>
   </div>
 
   <!-- Cart Slide-Over Drawer -->
   <div id="cart-drawer" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex justify-end">
-    <div class="bg-[#15171e] border-l border-[#282c3a] w-full max-w-md h-full flex flex-col shadow-2xl">
+    <div class="bg-[#15171e] border-l border-[#282c3a] w-full max-w-md h-[100dvh] flex flex-col shadow-2xl">
       <div class="px-5 py-4 border-b border-[#282c3a] flex items-center justify-between">
         <h3 class="font-display text-lg font-bold text-white">Savatingiz</h3>
         <button id="cart-close-btn" type="button" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-[#1b1e28] transition" aria-label="Savatni yopish">
@@ -419,7 +424,7 @@
             id="promo-input"
             type="text"
             placeholder="Promo-kod (UZDUB10)"
-            class="flex-1 bg-[#15171e] border border-[#282c3a] focus:border-[#e5a93c] rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 outline-none uppercase"
+            class="flex-1 min-w-0 bg-[#15171e] border border-[#282c3a] focus:border-[#e5a93c] rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 outline-none uppercase"
           />
           <button type="submit" class="px-4 py-2 rounded-xl bg-[#1b1e28] hover:bg-[#252936] text-white text-sm font-semibold border border-[#282c3a] transition">
             Qo'llash
@@ -449,8 +454,8 @@
   </div>
 
   <!-- Checkout Modal -->
-  <div id="checkout-modal" class="hidden fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#15171e] border border-[#2f3445] rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto custom-scroll shadow-2xl p-6">
+  <div id="checkout-modal" class="hidden fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-[#15171e] border border-[#2f3445] rounded-2xl max-w-lg w-full max-h-[90dvh] overflow-y-auto custom-scroll shadow-2xl p-4 sm:p-6">
       <div class="flex items-center justify-between mb-5">
         <h3 class="font-display text-xl font-bold text-white">To'lov va yetkazib berish</h3>
         <button id="checkout-close-btn" type="button" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-[#1b1e28]">
@@ -465,7 +470,7 @@
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-300 mb-2">To'lov usuli</label>
-          <div class="grid grid-cols-3 gap-2.5">
+          <div class="grid grid-cols-3 gap-2 sm:gap-2.5">
             <label class="cursor-pointer">
               <input type="radio" name="payment" value="Payme" checked class="peer hidden" />
               <div class="peer-checked:border-[#2dd4bf] peer-checked:bg-[#2dd4bf]/10 border border-[#282c3a] rounded-xl p-3 text-center text-sm font-bold text-white transition">
@@ -503,8 +508,8 @@
   </div>
 
   <!-- Orders / Keys Modal -->
-  <div id="orders-modal" class="hidden fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#15171e] border border-[#2f3445] rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl">
+  <div id="orders-modal" class="hidden fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-[#15171e] border border-[#2f3445] rounded-2xl max-w-2xl w-full max-h-[85dvh] flex flex-col shadow-2xl">
       <div class="px-6 py-4 border-b border-[#282c3a] flex items-center justify-between">
         <h3 class="font-display text-lg font-bold text-white">Xarid qilingan o'yinlar va kalitlar</h3>
         <button id="orders-close-btn" type="button" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-[#1b1e28]">
@@ -768,7 +773,7 @@
           return `
             <article class="game-card group bg-[#15171e] border border-[#282c3a] rounded-xl p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div class="flex items-center gap-3.5 min-w-0 flex-1 cursor-pointer" data-action="detail" data-id="${game.id}">
-                <div class="w-20 h-16 sm:w-24 sm:h-18 rounded-lg overflow-hidden bg-[#0d0e12] shrink-0 border border-[#282c3a]">
+                <div class="w-20 h-16 sm:w-28 sm:h-20 rounded-lg overflow-hidden bg-[#0d0e12] shrink-0 border border-[#282c3a]">
                   ${coverMarkup}
                 </div>
                 <div class="min-w-0 flex-1">
@@ -793,7 +798,7 @@
                   </button>
                   ${game.isFree
                     ? `<button type="button" data-action="get-free" data-id="${game.id}" class="px-3 py-2 rounded-lg bg-[#2dd4bf] hover:bg-[#5eead4] text-[#0d0e12] text-xs font-bold transition">Bepul olish</button>`
-                    : `<button type="button" data-action="add-cart" data-id="${game.id}" class="px-3 py-2 rounded-lg ${inCart ? 'bg-[#2dd4bf]/15 text-[#2dd4bf] border border-[#2dd4bf]/40' : 'bg-[#e5a93c] hover:bg-[#eab653] text-[#0d0e12]'} text-xs font-bold transition">${inCart ? 'Savatda &#10003;' : '+ Savatga'}</button>`}
+                    : `<button type="button" data-action="${inCart ? 'open-cart' : 'add-cart'}" data-id="${game.id}" class="px-3 py-2 rounded-lg ${inCart ? 'bg-[#2dd4bf]/15 hover:bg-[#2dd4bf]/25 text-[#2dd4bf] border border-[#2dd4bf]/40' : 'bg-[#e5a93c] hover:bg-[#eab653] text-[#0d0e12]'} text-xs font-bold transition">${inCart ? 'Savatga' : '+ Savatga'}</button>`}
                 </div>
               </div>
             </article>
@@ -839,7 +844,7 @@
                 >${game.title}</h3>
               </div>
 
-              <div class="pt-3 border-t border-[#282c3a] flex items-center justify-between gap-2">
+              <div class="pt-3 border-t border-[#282c3a] flex flex-wrap items-center justify-between gap-2">
                 <div>
                   ${game.isFree
                     ? `<div class="text-[11px] text-slate-500 line-through">${formatPrice(game.oldPrice)}</div><div class="text-sm sm:text-base font-extrabold text-[#2dd4bf]">Bepul</div>`
@@ -855,11 +860,11 @@
                   >Batafsil</button>
                   ${game.isFree
                     ? `<button type="button" data-action="get-free" data-id="${game.id}" class="px-3 py-2 rounded-lg bg-[#2dd4bf] hover:bg-[#5eead4] text-[#0d0e12] text-xs font-bold transition">Bepul olish</button>`
-                    : `<button type="button" data-action="add-cart" data-id="${game.id}" class="px-3 py-2 rounded-lg ${
+                    : `<button type="button" data-action="${inCart ? 'open-cart' : 'add-cart'}" data-id="${game.id}" class="px-3 py-2 rounded-lg ${
                         inCart
-                          ? 'bg-[#2dd4bf]/15 text-[#2dd4bf] border border-[#2dd4bf]/40'
+                          ? 'bg-[#2dd4bf]/15 hover:bg-[#2dd4bf]/25 text-[#2dd4bf] border border-[#2dd4bf]/40'
                           : 'bg-[#e5a93c] hover:bg-[#eab653] text-[#0d0e12]'
-                      } text-xs font-bold transition">${inCart ? 'Savatda &#10003;' : '+ Savatga'}</button>`}
+                      } text-xs font-bold transition">${inCart ? 'Savatga' : '+ Savatga'}</button>`}
                 </div>
               </div>
             </div>
@@ -960,8 +965,8 @@
       const body = document.getElementById('detail-modal-body');
 
       const cover = game.image
-        ? `<img src="${game.image}" alt="${game.title}" class="w-full h-56 sm:h-72 object-cover" />`
-        : `<div class="w-full h-56 sm:h-72 bg-gradient-to-br ${game.gradient} flex items-center justify-center"><span class="font-display text-2xl font-bold text-white/80">${game.genre}</span></div>`;
+        ? `<img src="${game.image}" alt="${game.title}" class="w-full h-48 sm:h-72 object-cover" />`
+        : `<div class="w-full h-48 sm:h-72 bg-gradient-to-br ${game.gradient} flex items-center justify-center"><span class="font-display text-2xl font-bold text-white/80">${game.genre}</span></div>`;
 
       body.innerHTML = `
         <div class="relative">
@@ -970,7 +975,7 @@
           <button id="detail-close-btn" type="button" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-[#0d0e12]/85 hover:bg-[#1b1e28] text-white flex items-center justify-center border border-[#282c3a]">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="m5.6 4.2 6.4 6.4 6.4-6.4 1.4 1.4-6.4 6.4 6.4 6.4-1.4 1.4-6.4-6.4-6.4 6.4-1.4-1.4 6.4-6.4-6.4-6.4 1.4-1.4Z"/></svg>
           </button>
-          <div class="absolute bottom-4 left-5 right-5">
+          <div class="absolute bottom-3 left-4 right-4 sm:bottom-4 sm:left-5 sm:right-5">
             <div class="flex flex-wrap items-center gap-2 mb-2">
               <span class="px-2.5 py-0.5 rounded-md bg-[#2dd4bf] text-[#0d0e12] text-xs font-bold">${game.translationLabel}</span>
               <span class="px-2.5 py-0.5 rounded-md bg-[#0d0e12]/90 text-slate-200 text-xs font-semibold">${game.platform} &bull; ${game.patchVer}</span>
@@ -1021,7 +1026,7 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-3 border-t border-[#282c3a]">
             ${game.isFree ? `
               <div class="text-sm font-bold text-[#2dd4bf]">Boshlanishiga mutlaqo bepul taqdim etilmoqda!</div>
-              <button id="detail-free-btn" type="button" class="px-6 py-3 rounded-xl bg-[#2dd4bf] hover:bg-[#5eead4] text-[#0d0e12] font-extrabold text-sm transition">
+              <button id="detail-free-btn" type="button" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#2dd4bf] hover:bg-[#5eead4] text-[#0d0e12] font-extrabold text-sm transition">
                 Bepul olish va kalitni ochish
               </button>
             ` : `
@@ -1039,7 +1044,7 @@
                   </span>
                 </label>
               </div>
-              <button id="detail-add-btn" type="button" class="px-6 py-3 rounded-xl bg-[#e5a93c] hover:bg-[#eab653] text-[#0d0e12] font-extrabold text-sm transition">
+              <button id="detail-add-btn" type="button" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#e5a93c] hover:bg-[#eab653] text-[#0d0e12] font-extrabold text-sm transition">
                 Savatga qo'shish
               </button>
             `}
@@ -1188,17 +1193,20 @@
       const desktopSearch = document.getElementById('desktop-search');
       const mobileSearch = document.getElementById('mobile-search');
       const clearSearchBtn = document.getElementById('clear-search-btn');
+      const mobileClearSearchBtn = document.getElementById('mobile-clear-search-btn');
 
       function handleSearch(val) {
         state.filters.search = val;
         desktopSearch.value = val;
         mobileSearch.value = val;
         clearSearchBtn.classList.toggle('hidden', val.length === 0);
+        if (mobileClearSearchBtn) mobileClearSearchBtn.classList.toggle('hidden', val.length === 0);
         renderGames();
       }
       desktopSearch.addEventListener('input', e => handleSearch(e.target.value));
       mobileSearch.addEventListener('input', e => handleSearch(e.target.value));
       clearSearchBtn.addEventListener('click', () => handleSearch(''));
+      if (mobileClearSearchBtn) mobileClearSearchBtn.addEventListener('click', () => handleSearch(''));
 
       document.getElementById('genre-pills').addEventListener('click', e => {
         const btn = e.target.closest('[data-genre]');
@@ -1224,11 +1232,11 @@
       const viewListBtn = document.getElementById('view-list-btn');
       function updateViewButtons() {
         if (state.viewMode === 'grid') {
-          viewGridBtn.className = 'p-1.5 rounded-lg bg-[#e5a93c] text-[#0d0e12] transition';
-          viewListBtn.className = 'p-1.5 rounded-lg text-slate-400 hover:text-white transition';
+          viewGridBtn.className = 'p-2 rounded-lg bg-[#e5a93c] text-[#0d0e12] transition';
+          viewListBtn.className = 'p-2 rounded-lg text-slate-400 hover:text-white transition';
         } else {
-          viewListBtn.className = 'p-1.5 rounded-lg bg-[#e5a93c] text-[#0d0e12] transition';
-          viewGridBtn.className = 'p-1.5 rounded-lg text-slate-400 hover:text-white transition';
+          viewListBtn.className = 'p-2 rounded-lg bg-[#e5a93c] text-[#0d0e12] transition';
+          viewGridBtn.className = 'p-2 rounded-lg text-slate-400 hover:text-white transition';
         }
       }
       viewGridBtn.addEventListener('click', () => { state.viewMode = 'grid'; updateViewButtons(); renderGames(); });
@@ -1254,6 +1262,7 @@
         desktopSearch.value = '';
         mobileSearch.value = '';
         clearSearchBtn.classList.add('hidden');
+        if (mobileClearSearchBtn) mobileClearSearchBtn.classList.add('hidden');
         document.getElementById('translation-filter').value = 'all';
         document.getElementById('discount-only-cb').checked = false;
         document.getElementById('sort-select').value = 'featured';
@@ -1283,6 +1292,8 @@
           renderGames();
         } else if (action === 'add-cart') {
           addToCart(id);
+        } else if (action === 'open-cart') {
+          document.getElementById('cart-drawer').classList.remove('hidden');
         } else if (action === 'get-free') {
           claimFreeGame(id);
         } else if (action === 'detail') {
@@ -1336,6 +1347,7 @@
         checkoutModal.classList.remove('hidden');
       });
       document.getElementById('checkout-close-btn').addEventListener('click', () => checkoutModal.classList.add('hidden'));
+      checkoutModal.addEventListener('click', e => { if (e.target === checkoutModal) checkoutModal.classList.add('hidden'); });
 
       document.getElementById('checkout-form').addEventListener('submit', e => {
         e.preventDefault();
@@ -1420,12 +1432,21 @@
         showToast(`"${nameInput.value.trim()}" (${typeVal}) taklifingiz qabul qilindi!`);
         nameInput.value = '';
       });
+
+      document.addEventListener('keydown', e => {
+        if (e.key !== 'Escape') return;
+        clearTimeout(previewTimer);
+        ['detail-modal', 'cart-drawer', 'checkout-modal', 'orders-modal', 'auth-modal'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.add('hidden');
+        });
+      });
     });
   </script>
 
   <!-- Auth Modal (Google + Email/Parol) -->
-  <div id="auth-modal" class="hidden fixed inset-0 z-[65] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#15171e] border border-[#2f3445] rounded-2xl max-w-md w-full shadow-2xl p-6 space-y-4">
+  <div id="auth-modal" class="hidden fixed inset-0 z-[65] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-[#15171e] border border-[#2f3445] rounded-2xl max-w-md w-full max-h-[90dvh] overflow-y-auto custom-scroll shadow-2xl p-4 sm:p-6 space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="font-display text-xl font-bold text-white">Akkauntga kirish</h3>
         <button id="auth-close-btn" type="button" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-[#1b1e28]">✕</button>
@@ -1499,11 +1520,18 @@
         return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
       }
 
+      let memoryPcDeviceId = null;
       function getPcDeviceId() {
-        let id = localStorage.getItem('uzgamedub_pc_device_id');
+        let id = memoryPcDeviceId;
+        try {
+          id = localStorage.getItem('uzgamedub_pc_device_id') || id;
+        } catch (e) {}
         if (!id) {
-          id = 'PC-' + (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36)).toUpperCase();
-          localStorage.setItem('uzgamedub_pc_device_id', id);
+          id = 'PC-' + (window.crypto && crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36)).toUpperCase();
+          memoryPcDeviceId = id;
+          try {
+            localStorage.setItem('uzgamedub_pc_device_id', id);
+          } catch (e) {}
         }
         return id;
       }
@@ -1559,7 +1587,7 @@
           const chkEmail = document.getElementById('chk-email');
           if (chkEmail && !chkEmail.value && user.email) chkEmail.value = user.email;
         } else {
-          authBtnLabel.textContent = "Kirish / Ro'yxatdan o'tish";
+          authBtnLabel.textContent = "Kirish";
           guestView.classList.remove('hidden');
           loggedView.classList.add('hidden');
         }
@@ -1600,22 +1628,38 @@
           showAuthMsg("Supabase ulanmagan.", false);
           return;
         }
-        const { error } = await sbClient.auth.signInWithOAuth({
-          provider: 'google',
-          options: { redirectTo: window.location.origin + window.location.pathname }
-        });
-        if (error) showAuthMsg(error.message, false);
+        try {
+          const validOrigin = window.location.origin && window.location.origin !== 'null' && window.location.origin.startsWith('http');
+          const options = validOrigin ? { redirectTo: window.location.origin + window.location.pathname } : {};
+          const { error } = await sbClient.auth.signInWithOAuth({
+            provider: 'google',
+            options
+          });
+          if (error) showAuthMsg(error.message, false);
+        } catch (err) {
+          showAuthMsg("Google orqali kirishda tarmoq xatosi yuz berdi.", false);
+        }
       });
 
       document.getElementById('auth-form').addEventListener('submit', async (e) => {
         e.preventDefault();
-        if (!sbClient) return;
+        if (!sbClient) {
+          showAuthMsg("Supabase ulanmagan.", false);
+          return;
+        }
         const email = document.getElementById('auth-email').value.trim();
         const password = document.getElementById('auth-password').value;
         submitBtn.disabled = true;
-        const res = mode === 'login'
-          ? await sbClient.auth.signInWithPassword({ email, password })
-          : await sbClient.auth.signUp({ email, password });
+        let res;
+        try {
+          res = mode === 'login'
+            ? await sbClient.auth.signInWithPassword({ email, password })
+            : await sbClient.auth.signUp({ email, password });
+        } catch (err) {
+          submitBtn.disabled = false;
+          showAuthMsg("Server bilan bog'lanishda xatolik. Internetni tekshiring.", false);
+          return;
+        }
         submitBtn.disabled = false;
 
         if (res.error) {
