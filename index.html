@@ -1686,11 +1686,13 @@
           }
           window.uzdubAuthChecked = true;
         }).catch(() => { window.uzdubAuthChecked = true; });
-        sbClient.auth.onAuthStateChange(async (_event, session) => {
+        sbClient.auth.onAuthStateChange((_event, session) => {
           const user = session?.user || null;
           if (user) {
-            const ok = await enforceSinglePcDevice(user);
-            if (ok) updateAuthUI(user);
+            updateAuthUI(user);
+            setTimeout(async () => {
+              await enforceSinglePcDevice(user);
+            }, 0);
           } else {
             updateAuthUI(null);
           }
@@ -1740,6 +1742,12 @@
 
       let pendingAppLaunch = false;
       let appAuthSent = false;
+      let cachedSession = null;
+      if (window.uzdubSb) {
+        window.uzdubSb.auth.getSession().then(({ data }) => {
+          if (data && data.session) cachedSession = data.session;
+        }).catch(() => {});
+      }
 
       function buildDeepLink(session) {
         return 'uzgamedub://auth?access_token=' + encodeURIComponent(session.access_token) +
@@ -1764,6 +1772,7 @@
 
       async function launchDesktopAppWithSession(session, fromAppAuth) {
         if (!session || !session.access_token || !session.refresh_token) return;
+        cachedSession = session;
         const deepUrl = buildDeepLink(session);
         const emailText = session.user && session.user.email ? session.user.email : 'Akkaunt';
 
@@ -1786,30 +1795,38 @@
           return;
         }
 
-        // Saytdan birdaniga EXE ilovaga olib o'tish
-        const sent = await sendSessionToRunningApp(session, 47821);
+        // Saytdan birdaniga EXE ilovaga olib o'tish (sinxron deep-link + parallel lokal server)
+        bridgeTitle.textContent = "UzgameDub ilovasi ochilmoqda";
+        bridgeDesc.textContent = emailText + " bilan ilovaga kirilmoqda. Agar ilova ochilmasa, avval UzgameDub.exe ni bir marta ishga tushiring yoki pastdagi tugmani bosing:";
+        bridgeLink.href = deepUrl;
+        bridgeLink.classList.remove('hidden');
+        bridgeModal.classList.remove('hidden');
+
+        sendSessionToRunningApp(session, 47821);
         window.location.href = deepUrl;
-        if (typeof showToast === 'function') {
-          showToast(sent ? "Ilovaga akkauntingiz bilan kirildi!" : "UzgameDub ilovasi ochilmoqda...");
-        }
       }
 
-      async function handleOpenDesktopAppClick() {
+      function handleOpenDesktopAppClick() {
         const sb = window.uzdubSb;
         if (!sb) {
           window.location.href = 'uzgamedub://open';
           return;
         }
-        const { data } = await sb.auth.getSession();
-        const session = data && data.session;
-        if (session && session.access_token && session.refresh_token) {
-          await launchDesktopAppWithSession(session, false);
-        } else {
-          pendingAppLaunch = true;
-          if (typeof window.uzdubRequireAuth === 'function') {
-            window.uzdubRequireAuth("Ilovaga akkauntingiz bilan avtomatik kirish uchun avval saytga kiring.");
-          }
+        if (cachedSession && cachedSession.access_token && cachedSession.refresh_token) {
+          launchDesktopAppWithSession(cachedSession, false);
+          return;
         }
+        sb.auth.getSession().then(({ data }) => {
+          const session = data && data.session;
+          if (session && session.access_token && session.refresh_token) {
+            launchDesktopAppWithSession(session, false);
+          } else {
+            pendingAppLaunch = true;
+            if (typeof window.uzdubRequireAuth === 'function') {
+              window.uzdubRequireAuth("Ilovaga akkauntingiz bilan avtomatik kirish uchun avval saytga kiring.");
+            }
+          }
+        });
       }
 
       if (navAppBtn) navAppBtn.addEventListener('click', handleOpenDesktopAppClick);
@@ -1822,6 +1839,7 @@
 
         sb.auth.onAuthStateChange(async (event, session) => {
           if (session && session.access_token && session.refresh_token) {
+            cachedSession = session;
             if (isAppAuth) {
               await launchDesktopAppWithSession(session, true);
             } else if (pendingAppLaunch && event === 'SIGNED_IN') {
