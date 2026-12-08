@@ -140,6 +140,13 @@
           <span id="fav-count" class="px-1.5 py-0.5 text-[11px] font-bold rounded-md bg-[#232734] text-slate-200">0</span>
         </button>
 
+        <button id="auth-open-btn" type="button" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-[#15171e] hover:bg-[#1b1e28] border border-[#282c3a] text-slate-200 text-xs sm:text-sm font-medium transition" title="Akkaunt">
+          <svg class="w-4 h-4 text-[#2dd4bf]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+          </svg>
+          <span id="auth-btn-label" class="hidden sm:inline">Kirish / Ro'yxatdan o'tish</span>
+        </button>
+
         <button id="orders-open-btn" type="button" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-[#15171e] hover:bg-[#1b1e28] border border-[#282c3a] text-slate-200 text-xs sm:text-sm font-medium transition" title="Kalitlarim">
           <svg class="w-4 h-4 text-[#e5a93c]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <circle cx="7.5" cy="15.5" r="4.5"/><path d="M11 12l9-9M17 6l2.5 2.5M14.5 8.5L17 11" stroke-linecap="round"/>
@@ -1124,6 +1131,7 @@
     }
 
     function claimFreeGame(gameId) {
+      if (window.uzdubRequireAuth && !window.uzdubRequireAuth("O'yinni bepul olish uchun avval akkauntingizga kiring.")) return;
       const game = GAMES.find(g => g.id === gameId);
       if (!game) return;
       const newOrder = {
@@ -1321,6 +1329,7 @@
 
       const checkoutModal = document.getElementById('checkout-modal');
       document.getElementById('checkout-open-btn').addEventListener('click', () => {
+        if (window.uzdubRequireAuth && !window.uzdubRequireAuth("Xarid qilish uchun avval Google yoki Email orqali kiring.")) return;
         const { total } = getCartTotals();
         document.getElementById('checkout-total-display').textContent = formatPrice(total);
         cartDrawer.classList.add('hidden');
@@ -1412,6 +1421,244 @@
         nameInput.value = '';
       });
     });
+  </script>
+
+  <!-- Auth Modal (Google + Email/Parol) -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-[65] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#15171e] border border-[#2f3445] rounded-2xl max-w-md w-full shadow-2xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-xl font-bold text-white">Akkauntga kirish</h3>
+        <button id="auth-close-btn" type="button" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-[#1b1e28]">✕</button>
+      </div>
+
+      <div id="auth-logged-in-view" class="hidden space-y-4">
+        <div class="bg-[#0d0e12] border border-[#282c3a] rounded-xl p-4">
+          <p class="text-xs text-slate-400">Kirilgan akkaunt:</p>
+          <p id="auth-user-email" class="text-sm font-bold text-[#2dd4bf] mt-1 break-all"></p>
+        </div>
+        <button id="auth-logout-btn" type="button" class="w-full py-3 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-300 font-bold text-sm transition">
+          Chiqish
+        </button>
+      </div>
+
+      <div id="auth-guest-view" class="space-y-4">
+        <button id="auth-google-btn" type="button" class="w-full py-3 px-4 rounded-xl bg-white hover:bg-slate-100 text-[#0d0e12] font-bold text-sm flex items-center justify-center gap-2.5 transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1C3.3 21.3 7.3 24 12 24z"/><path fill="#FBBC05" d="M5.3 14.2c-.2-.7-.4-1.5-.4-2.2s.1-1.5.4-2.2V6.7H1.3C.5 8.3 0 10.1 0 12s.5 3.7 1.3 5.3l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C17.9 1.2 15.2 0 12 0 7.3 0 3.3 2.7 1.3 6.7l4 3.1c.9-2.9 3.6-5 6.7-5z"/></svg>
+          <span>Google orqali kirish</span>
+        </button>
+
+        <div class="flex items-center gap-3 text-xs text-slate-500">
+          <div class="flex-1 h-px bg-[#282c3a]"></div>
+          <span>yoki email bilan</span>
+          <div class="flex-1 h-px bg-[#282c3a]"></div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 bg-[#0d0e12] p-1 rounded-xl border border-[#282c3a]">
+          <button id="auth-tab-login" type="button" class="py-2 rounded-lg bg-[#1b1e28] text-white text-xs font-bold transition">Kirish</button>
+          <button id="auth-tab-reg" type="button" class="py-2 rounded-lg text-slate-400 text-xs font-bold transition">Ro'yxatdan o'tish</button>
+        </div>
+
+        <form id="auth-form" class="space-y-3">
+          <input id="auth-email" type="email" required placeholder="Email manzilingiz" class="w-full bg-[#0d0e12] border border-[#282c3a] focus:border-[#e5a93c] rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+          <input id="auth-password" type="password" required minlength="6" placeholder="Parol (kamida 6 ta belgi)" class="w-full bg-[#0d0e12] border border-[#282c3a] focus:border-[#e5a93c] rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+          <p id="auth-msg" class="hidden text-xs rounded-xl p-2.5"></p>
+          <button id="auth-submit-btn" type="submit" class="w-full py-3 rounded-xl bg-[#e5a93c] hover:bg-[#eab653] text-[#0d0e12] font-extrabold text-sm transition">
+            Kirish
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    (function() {
+      const SUPABASE_URL = "https://wozcjrrsrgzoxvsiesfw.supabase.co";
+      const SUPABASE_ANON_KEY = "sb_publishable_Q2B0i_qDm98G8wxwQPQb4A_9UtbTdj9";
+
+      const sbClient = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase)
+        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+        : null;
+
+      const authModal = document.getElementById('auth-modal');
+      const authOpenBtn = document.getElementById('auth-open-btn');
+      const authCloseBtn = document.getElementById('auth-close-btn');
+      const authBtnLabel = document.getElementById('auth-btn-label');
+      const guestView = document.getElementById('auth-guest-view');
+      const loggedView = document.getElementById('auth-logged-in-view');
+      const userEmailEl = document.getElementById('auth-user-email');
+      const authMsg = document.getElementById('auth-msg');
+      const tabLogin = document.getElementById('auth-tab-login');
+      const tabReg = document.getElementById('auth-tab-reg');
+      const submitBtn = document.getElementById('auth-submit-btn');
+
+      let mode = 'login';
+      window.uzdubCurrentUser = null;
+
+      function isMobileDevice() {
+        return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+      }
+
+      function getPcDeviceId() {
+        let id = localStorage.getItem('uzgamedub_pc_device_id');
+        if (!id) {
+          id = 'PC-' + (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36)).toUpperCase();
+          localStorage.setItem('uzgamedub_pc_device_id', id);
+        }
+        return id;
+      }
+
+      function showAuthMsg(text, ok) {
+        authMsg.textContent = text;
+        authMsg.className = 'text-xs rounded-xl p-2.5 ' + (ok ? 'bg-[#2dd4bf]/15 text-[#2dd4bf]' : 'bg-red-500/15 text-red-300');
+        authMsg.classList.remove('hidden');
+      }
+
+      async function enforceSinglePcDevice(user) {
+        if (!user || !sbClient || isMobileDevice()) return true;
+        try {
+          const pcId = getPcDeviceId();
+          const { data, error } = await sbClient
+            .from('uzgamedub_user_devices')
+            .select('pc_device_id')
+            .eq('user_id', user.id)
+            .maybeSingle();
+
+          if (error) return true; // Jadval hali yaratilmagan bo'lsa bloklamaydi
+
+          if (!data) {
+            await sbClient.from('uzgamedub_user_devices').insert({
+              user_id: user.id,
+              email: user.email || '',
+              pc_device_id: pcId
+            });
+            return true;
+          }
+
+          if (data.pc_device_id && data.pc_device_id !== pcId) {
+            await sbClient.auth.signOut();
+            window.uzdubCurrentUser = null;
+            updateAuthUI(null);
+            authModal.classList.remove('hidden');
+            showAuthMsg("Ushbu akkaunt boshqa kompyuterga biriktirilgan! Bitta akkauntga faqat bitta kompyuterdan kirish mumkin (telefondan cheklovsiz).", false);
+            return false;
+          }
+          return true;
+        } catch (e) {
+          return true;
+        }
+      }
+
+      function updateAuthUI(user) {
+        window.uzdubCurrentUser = user;
+        if (user) {
+          authBtnLabel.textContent = user.email ? user.email.split('@')[0] : 'Akkaunt';
+          userEmailEl.textContent = user.email || 'Foydalanuvchi';
+          guestView.classList.add('hidden');
+          loggedView.classList.remove('hidden');
+          const chkEmail = document.getElementById('chk-email');
+          if (chkEmail && !chkEmail.value && user.email) chkEmail.value = user.email;
+        } else {
+          authBtnLabel.textContent = "Kirish / Ro'yxatdan o'tish";
+          guestView.classList.remove('hidden');
+          loggedView.classList.add('hidden');
+        }
+      }
+
+      window.uzdubRequireAuth = function(reason) {
+        if (window.uzdubCurrentUser) return true;
+        authModal.classList.remove('hidden');
+        if (reason) showAuthMsg(reason, false);
+        return false;
+      };
+
+      authOpenBtn.addEventListener('click', () => {
+        authMsg.classList.add('hidden');
+        authModal.classList.remove('hidden');
+      });
+      authCloseBtn.addEventListener('click', () => authModal.classList.add('hidden'));
+      authModal.addEventListener('click', (e) => { if (e.target === authModal) authModal.classList.add('hidden'); });
+
+      tabLogin.addEventListener('click', () => {
+        mode = 'login';
+        tabLogin.className = 'py-2 rounded-lg bg-[#1b1e28] text-white text-xs font-bold transition';
+        tabReg.className = 'py-2 rounded-lg text-slate-400 text-xs font-bold transition';
+        submitBtn.textContent = 'Kirish';
+        authMsg.classList.add('hidden');
+      });
+
+      tabReg.addEventListener('click', () => {
+        mode = 'register';
+        tabReg.className = 'py-2 rounded-lg bg-[#1b1e28] text-white text-xs font-bold transition';
+        tabLogin.className = 'py-2 rounded-lg text-slate-400 text-xs font-bold transition';
+        submitBtn.textContent = "Ro'yxatdan o'tish";
+        authMsg.classList.add('hidden');
+      });
+
+      document.getElementById('auth-google-btn').addEventListener('click', async () => {
+        if (!sbClient) {
+          showAuthMsg("Supabase ulanmagan.", false);
+          return;
+        }
+        const { error } = await sbClient.auth.signInWithOAuth({
+          provider: 'google',
+          options: { redirectTo: window.location.origin + window.location.pathname }
+        });
+        if (error) showAuthMsg(error.message, false);
+      });
+
+      document.getElementById('auth-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!sbClient) return;
+        const email = document.getElementById('auth-email').value.trim();
+        const password = document.getElementById('auth-password').value;
+        submitBtn.disabled = true;
+        const res = mode === 'login'
+          ? await sbClient.auth.signInWithPassword({ email, password })
+          : await sbClient.auth.signUp({ email, password });
+        submitBtn.disabled = false;
+
+        if (res.error) {
+          showAuthMsg(res.error.message, false);
+        } else if (mode === 'register' && !res.data.session) {
+          showAuthMsg("Pochtangizga tasdiqlash havolasi yuborildi!", true);
+        } else {
+          const ok = await enforceSinglePcDevice(res.data.user);
+          if (ok) {
+            updateAuthUI(res.data.user);
+            authModal.classList.add('hidden');
+            if (typeof showToast === 'function') showToast("Muvaffaqiyatli kirdingiz!");
+          }
+        }
+      });
+
+      document.getElementById('auth-logout-btn').addEventListener('click', async () => {
+        if (sbClient) await sbClient.auth.signOut();
+        updateAuthUI(null);
+        authModal.classList.add('hidden');
+      });
+
+      if (sbClient) {
+        sbClient.auth.getUser().then(async ({ data }) => {
+          const user = data?.user || null;
+          if (user) {
+            const ok = await enforceSinglePcDevice(user);
+            if (ok) updateAuthUI(user);
+          } else {
+            updateAuthUI(null);
+          }
+        });
+        sbClient.auth.onAuthStateChange(async (_event, session) => {
+          const user = session?.user || null;
+          if (user) {
+            const ok = await enforceSinglePcDevice(user);
+            if (ok) updateAuthUI(user);
+          } else {
+            updateAuthUI(null);
+          }
+        });
+      }
+    })();
   </script>
 </body>
 </html>
