@@ -1440,15 +1440,29 @@
 
       <div id="auth-logged-in-view" class="hidden space-y-4">
         <div class="bg-[#0d0e12] border border-[#282c3a] rounded-xl p-4">
-          <p class="text-xs text-slate-400">Kirilgan akkaunt:</p>
+          <p class="text-xs text-slate-400">Shaxsiy kabinet (kirilgan akkaunt):</p>
           <p id="auth-user-email" class="text-sm font-bold text-[#2dd4bf] mt-1 break-all"></p>
+        </div>
+        <div id="desktop-cabinet-actions" class="hidden space-y-2">
+          <button id="cab-installer-btn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-[#2dd4bf]/15 hover:bg-[#2dd4bf]/25 border border-[#2dd4bf]/35 text-[#2dd4bf] font-bold text-xs sm:text-sm transition text-left flex items-center justify-between">
+            <span>⚡ Tarjima o'rnatish (.uzdub)</span><span>→</span>
+          </button>
+          <button id="cab-orders-btn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-[#1b1e28] hover:bg-[#252936] border border-[#282c3a] text-slate-200 font-bold text-xs sm:text-sm transition text-left flex items-center justify-between">
+            <span>🔑 Kalitlarim</span><span>→</span>
+          </button>
+          <button id="cab-update-btn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-[#1b1e28] hover:bg-[#252936] border border-[#282c3a] text-[#e5a93c] font-bold text-xs sm:text-sm transition text-left flex items-center justify-between">
+            <span>⬇ Ilova yangilanishlari</span><span>→</span>
+          </button>
+          <button id="cab-website-btn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-[#1b1e28] hover:bg-[#252936] border border-[#282c3a] text-slate-300 font-semibold text-xs sm:text-sm transition text-left flex items-center justify-between">
+            <span>🌐 Saytni brauzerda ochish</span><span>↗</span>
+          </button>
         </div>
         <button id="auth-open-app-btn" type="button" class="w-full py-3 rounded-xl bg-[#2dd4bf] hover:bg-[#5eead4] text-[#0d0e12] font-extrabold text-sm transition flex items-center justify-center gap-2">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4" stroke-linecap="round"/></svg>
           <span>Ilovaga o'tish (EXE)</span>
         </button>
         <button id="auth-logout-btn" type="button" class="w-full py-3 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-300 font-bold text-sm transition">
-          Chiqish
+          Akkauntdan chiqish
         </button>
       </div>
 
@@ -1718,15 +1732,60 @@
 
   <script>
     (function() {
-      const isDesktopApp = Boolean(window.pywebview);
       const navAppBtn = document.getElementById('open-desktop-app-btn');
       const modalAppBtn = document.getElementById('auth-open-app-btn');
+      const cabActions = document.getElementById('desktop-cabinet-actions');
 
-      if (isDesktopApp) {
+      function applyDesktopCabinetUI() {
+        const inApp = Boolean(window.__UZDUB_DESKTOP_APP__ || window.pywebview || window.location.hostname === '127.0.0.1');
+        if (!inApp) return false;
         if (navAppBtn) navAppBtn.classList.add('hidden');
         if (modalAppBtn) modalAppBtn.classList.add('hidden');
-        return;
+        if (cabActions) cabActions.classList.remove('hidden');
+
+        const authM = document.getElementById('auth-modal');
+        const closeAuthM = () => { if (authM) authM.classList.add('hidden'); };
+        const instBtn = document.getElementById('cab-installer-btn');
+        if (instBtn && !instBtn.dataset.bound) {
+          instBtn.dataset.bound = '1';
+          instBtn.addEventListener('click', () => {
+            closeAuthM();
+            const b = document.getElementById('open-installer-btn');
+            if (b) b.click();
+          });
+        }
+        const ordBtn = document.getElementById('cab-orders-btn');
+        if (ordBtn && !ordBtn.dataset.bound) {
+          ordBtn.dataset.bound = '1';
+          ordBtn.addEventListener('click', () => {
+            closeAuthM();
+            const b = document.getElementById('orders-open-btn');
+            if (b) b.click();
+          });
+        }
+        const updBtn = document.getElementById('cab-update-btn');
+        if (updBtn && !updBtn.dataset.bound) {
+          updBtn.dataset.bound = '1';
+          updBtn.addEventListener('click', () => {
+            closeAuthM();
+            const b = document.getElementById('open-update-btn');
+            if (b) b.click();
+          });
+        }
+        const webBtn = document.getElementById('cab-website-btn');
+        if (webBtn && !webBtn.dataset.bound) {
+          webBtn.dataset.bound = '1';
+          webBtn.addEventListener('click', () => {
+            if (window.pywebview && window.pywebview.api && window.pywebview.api.open_external) {
+              window.pywebview.api.open_external('https://uzgamedub.vercel.app');
+            }
+          });
+        }
+        return true;
       }
+
+      if (applyDesktopCabinetUI()) return;
+      window.addEventListener('pywebviewready', applyDesktopCabinetUI);
 
       const params = new URLSearchParams(window.location.search);
       const isAppAuth = params.get('app_auth') === '1';
@@ -1780,18 +1839,21 @@
           if (appAuthSent) return;
           appAuthSent = true;
           bridgeTitle.textContent = "Akkaunt tasdiqlandi!";
-          bridgeDesc.textContent = emailText + " — UzgameDub ilovasiga yuborilmoqda...";
+          bridgeDesc.textContent = emailText + " — brauzer tepasida ruxsat so'ralsa «Allow» tugmasini bosing. Ilovaga ulanilmoqda...";
           bridgeLink.href = deepUrl;
+          bridgeLink.textContent = "Ilovaga o'tish (uzgamedub://)";
           bridgeLink.classList.remove('hidden');
           bridgeModal.classList.remove('hidden');
 
-          const sent = await sendSessionToRunningApp(session, appPort);
-          if (sent) {
-            bridgeDesc.textContent = emailText + " bilan ilovaga muvaffaqiyatli kirildi! Endi UzgameDub ilovasiga qaytishingiz mumkin.";
-          } else {
-            bridgeDesc.textContent = emailText + " — agar ilova avtomatik ochilmasa, pastdagi tugmani bosing:";
-            window.location.href = deepUrl;
+          for (let attempt = 0; attempt < 6; attempt++) {
+            const sent = await sendSessionToRunningApp(session, appPort);
+            if (sent) {
+              bridgeDesc.textContent = emailText + " bilan ilovaga muvaffaqiyatli kirildi! Endi UzgameDub ilovasiga qaytishingiz mumkin.";
+              return;
+            }
+            await new Promise(r => setTimeout(r, 1500));
           }
+          bridgeDesc.textContent = emailText + " — ilovaga ulanib bo'lmadi (Chrome «Allow» bosilmagan bo'lishi mumkin). Pastdagi tugmani bosing:";
           return;
         }
 
