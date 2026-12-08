@@ -121,6 +121,13 @@
           <span id="fav-count" class="px-1.5 py-0.5 text-[11px] font-bold rounded-md bg-[#232734] text-slate-200">0</span>
         </button>
 
+        <button id="open-desktop-app-btn" type="button" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 min-h-[40px] rounded-xl bg-[#2dd4bf]/15 hover:bg-[#2dd4bf]/25 border border-[#2dd4bf]/40 text-[#2dd4bf] text-xs sm:text-sm font-bold transition" title="UzgameDub EXE ilovasiga o'tish" aria-label="Ilovaga o'tish">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4" stroke-linecap="round"/>
+          </svg>
+          <span class="hidden sm:inline">Ilovaga o'tish</span>
+        </button>
+
         <button id="auth-open-btn" type="button" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 min-h-[40px] rounded-xl bg-[#15171e] hover:bg-[#1b1e28] border border-[#282c3a] text-slate-200 text-xs sm:text-sm font-medium transition" title="Akkaunt" aria-label="Akkaunt">
           <svg class="w-4 h-4 text-[#2dd4bf] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
@@ -1436,6 +1443,10 @@
           <p class="text-xs text-slate-400">Kirilgan akkaunt:</p>
           <p id="auth-user-email" class="text-sm font-bold text-[#2dd4bf] mt-1 break-all"></p>
         </div>
+        <button id="auth-open-app-btn" type="button" class="w-full py-3 rounded-xl bg-[#2dd4bf] hover:bg-[#5eead4] text-[#0d0e12] font-extrabold text-sm transition flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4" stroke-linecap="round"/></svg>
+          <span>Ilovaga o'tish (EXE)</span>
+        </button>
         <button id="auth-logout-btn" type="button" class="w-full py-3 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-300 font-bold text-sm transition">
           Chiqish
         </button>
@@ -1684,6 +1695,178 @@
             updateAuthUI(null);
           }
         });
+      }
+    })();
+  </script>
+
+  <!-- Desktop App (.exe) Bridge Modal & Script -->
+  <div id="app-bridge-modal" class="hidden fixed inset-0 z-[80] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#15171e] border border-[#2f3445] rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl text-center">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-[#2dd4bf]/15 border border-[#2dd4bf]/30 flex items-center justify-center text-[#2dd4bf]">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4" stroke-linecap="round"/></svg>
+      </div>
+      <h3 class="font-display text-xl font-bold text-white" id="app-bridge-title">UzgameDub Ilovasi</h3>
+      <p class="text-sm text-slate-300" id="app-bridge-desc">Akkauntingiz tekshirilmoqda...</p>
+      <div class="flex flex-col gap-2 pt-2">
+        <a id="app-bridge-deeplink" href="#" class="hidden w-full py-3 rounded-xl bg-[#2dd4bf] hover:bg-[#5eead4] text-[#0d0e12] font-extrabold text-sm transition">Ilovani ochish (EXE)</a>
+        <button id="app-bridge-close" type="button" class="w-full py-2.5 rounded-xl bg-[#1b1e28] hover:bg-[#252936] border border-[#282c3a] text-slate-300 text-xs font-bold transition">Yopish</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const isDesktopApp = Boolean(window.pywebview);
+      const navAppBtn = document.getElementById('open-desktop-app-btn');
+      const modalAppBtn = document.getElementById('auth-open-app-btn');
+
+      if (isDesktopApp) {
+        if (navAppBtn) navAppBtn.classList.add('hidden');
+        if (modalAppBtn) modalAppBtn.classList.add('hidden');
+        return;
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const isAppAuth = params.get('app_auth') === '1';
+      const appPort = parseInt(params.get('port') || '47821', 10) || 47821;
+      const appProvider = params.get('provider') || '';
+
+      const bridgeModal = document.getElementById('app-bridge-modal');
+      const bridgeTitle = document.getElementById('app-bridge-title');
+      const bridgeDesc = document.getElementById('app-bridge-desc');
+      const bridgeLink = document.getElementById('app-bridge-deeplink');
+      const bridgeClose = document.getElementById('app-bridge-close');
+      if (bridgeClose) bridgeClose.addEventListener('click', () => bridgeModal.classList.add('hidden'));
+
+      let pendingAppLaunch = false;
+      let appAuthSent = false;
+
+      function buildDeepLink(session) {
+        return 'uzgamedub://auth?access_token=' + encodeURIComponent(session.access_token) +
+               '&refresh_token=' + encodeURIComponent(session.refresh_token);
+      }
+
+      async function sendSessionToRunningApp(session, port) {
+        try {
+          const res = await fetch('http://127.0.0.1:' + port + '/auth-callback', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              access_token: session.access_token,
+              refresh_token: session.refresh_token
+            })
+          });
+          return res.ok;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      async function launchDesktopAppWithSession(session, fromAppAuth) {
+        if (!session || !session.access_token || !session.refresh_token) return;
+        const deepUrl = buildDeepLink(session);
+        const emailText = session.user && session.user.email ? session.user.email : 'Akkaunt';
+
+        if (fromAppAuth) {
+          if (appAuthSent) return;
+          appAuthSent = true;
+          bridgeTitle.textContent = "Akkaunt tasdiqlandi!";
+          bridgeDesc.textContent = emailText + " — UzgameDub ilovasiga yuborilmoqda...";
+          bridgeLink.href = deepUrl;
+          bridgeLink.classList.remove('hidden');
+          bridgeModal.classList.remove('hidden');
+
+          const sent = await sendSessionToRunningApp(session, appPort);
+          if (sent) {
+            bridgeDesc.textContent = emailText + " bilan ilovaga muvaffaqiyatli kirildi! Endi UzgameDub ilovasiga qaytishingiz mumkin.";
+          } else {
+            bridgeDesc.textContent = emailText + " — agar ilova avtomatik ochilmasa, pastdagi tugmani bosing:";
+            window.location.href = deepUrl;
+          }
+          return;
+        }
+
+        // Saytdan birdaniga EXE ilovaga olib o'tish
+        const sent = await sendSessionToRunningApp(session, 47821);
+        window.location.href = deepUrl;
+        if (typeof showToast === 'function') {
+          showToast(sent ? "Ilovaga akkauntingiz bilan kirildi!" : "UzgameDub ilovasi ochilmoqda...");
+        }
+      }
+
+      async function handleOpenDesktopAppClick() {
+        const sb = window.uzdubSb;
+        if (!sb) {
+          window.location.href = 'uzgamedub://open';
+          return;
+        }
+        const { data } = await sb.auth.getSession();
+        const session = data && data.session;
+        if (session && session.access_token && session.refresh_token) {
+          await launchDesktopAppWithSession(session, false);
+        } else {
+          pendingAppLaunch = true;
+          if (typeof window.uzdubRequireAuth === 'function') {
+            window.uzdubRequireAuth("Ilovaga akkauntingiz bilan avtomatik kirish uchun avval saytga kiring.");
+          }
+        }
+      }
+
+      if (navAppBtn) navAppBtn.addEventListener('click', handleOpenDesktopAppClick);
+      if (modalAppBtn) modalAppBtn.addEventListener('click', handleOpenDesktopAppClick);
+
+      // Agar sayt ?app_auth=1 bilan ochilgan bo'lsa (EXE ilova "Sayt orqali kirish" yoki "Google orqali kirish" bosilganda)
+      async function initAppAuthBridge() {
+        const sb = window.uzdubSb;
+        if (!sb) return;
+
+        sb.auth.onAuthStateChange(async (event, session) => {
+          if (session && session.access_token && session.refresh_token) {
+            if (isAppAuth) {
+              await launchDesktopAppWithSession(session, true);
+            } else if (pendingAppLaunch && event === 'SIGNED_IN') {
+              pendingAppLaunch = false;
+              await launchDesktopAppWithSession(session, false);
+            }
+          }
+        });
+
+        if (!isAppAuth) return;
+
+        const { data } = await sb.auth.getSession();
+        const session = data && data.session;
+        if (session && session.access_token && session.refresh_token) {
+          await launchDesktopAppWithSession(session, true);
+          return;
+        }
+
+        // Agar ?provider=google bo'lsa va hali OAuth dan qaytmagan bo'lsa, darhol Google OAuth ga yo'naltirish
+        const hasOAuthReturn = window.location.hash.includes('access_token=') || params.has('code') || params.has('error');
+        if (appProvider === 'google' && !hasOAuthReturn) {
+          bridgeTitle.textContent = "Google orqali kirish";
+          bridgeDesc.textContent = "Google sahifasiga yo'naltirilmoqda...";
+          bridgeModal.classList.remove('hidden');
+          const redirectTo = window.location.origin + window.location.pathname + '?app_auth=1&port=' + appPort;
+          const { error } = await sb.auth.signInWithOAuth({
+            provider: 'google',
+            options: { redirectTo }
+          });
+          if (error) {
+            bridgeDesc.textContent = "Xatolik: " + error.message;
+          }
+          return;
+        }
+
+        // Aks holda saytda akkauntga kirish modalini ochish
+        if (typeof window.uzdubRequireAuth === 'function') {
+          window.uzdubRequireAuth("UzgameDub ilovasiga kirish uchun saytdagi akkauntingizga kiring.");
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initAppAuthBridge);
+      } else {
+        initAppAuthBridge();
       }
     })();
   </script>
