@@ -1683,7 +1683,7 @@
       });
 
       document.getElementById('auth-logout-btn').addEventListener('click', async () => {
-        if (sbClient) await sbClient.auth.signOut();
+        if (sbClient) await sbClient.auth.signOut({ scope: 'local' });
         updateAuthUI(null);
         authModal.classList.add('hidden');
       });
@@ -1914,10 +1914,16 @@
         if (!isAppAuth) return;
 
         const { data } = await sb.auth.getSession();
-        const session = data && data.session;
+        let session = data && data.session;
         if (session && session.access_token && session.refresh_token) {
-          await launchDesktopAppWithSession(session, true);
-          return;
+          const uRes = await sb.auth.getUser(session.access_token);
+          if (uRes && uRes.data && uRes.data.user) {
+            await launchDesktopAppWithSession(session, true);
+            return;
+          }
+          await sb.auth.signOut({ scope: 'local' });
+          updateAuthUI(null);
+          session = null;
         }
 
         // Agar ?provider=google bo'lsa va hali OAuth dan qaytmagan bo'lsa, darhol Google OAuth ga yo'naltirish
