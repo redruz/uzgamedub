@@ -574,6 +574,7 @@
         featured: false
       }
     ];
+    window.UZDUB_GAMES = GAMES.map(g => ({ id: g.id, title: g.title, sizeGB: g.sizeGB || '', downloadUrl: g.downloadUrl || '' }));
 
     const FAQS = [
       {
