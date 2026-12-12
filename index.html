@@ -784,7 +784,7 @@
                     <span>Batafsil</span>
                   </button>
                   ${game.isFree
-                    ? `<button type="button" data-action="get-free" data-id="${game.id}" class="px-3 py-2 rounded-lg bg-[#2dd4bf] hover:bg-[#5eead4] text-[#0d0e12] text-xs font-bold transition">Bepul olish</button>`
+                    ? `<button type="button" data-action="get-free" data-id="${game.id}" class="px-3 py-2 rounded-lg bg-[#2dd4bf] hover:bg-[#5eead4] text-[#0d0e12] text-xs font-bold transition">Bepul olish</button><button type="button" class="btn-launch" onclick="window.uzdubLaunchGame && window.uzdubLaunchGame(\'rock-band-simulator\', \'Rock Band Simulator.exe\')">Ishga tushirish</button>`
                     : `<button type="button" data-action="${inCart ? 'open-cart' : 'add-cart'}" data-id="${game.id}" class="px-3 py-2 rounded-lg ${inCart ? 'bg-[#2dd4bf]/15 hover:bg-[#2dd4bf]/25 text-[#2dd4bf] border border-[#2dd4bf]/40' : 'bg-[#e5a93c] hover:bg-[#eab653] text-[#0d0e12]'} text-xs font-bold transition">${inCart ? 'Savatga' : '+ Savatga'}</button>`}
                 </div>
               </div>
@@ -1957,5 +1957,23 @@
       }
     })();
   </script>
+
+<script>
+window.uzdubLaunchGame = async function(gameId, exeName) {
+  const api = window.pywebview && window.pywebview.api;
+  if (!api || !api.launch_game_with_dub) {
+    alert("Ishga tushirish faqat UzgameDub ilovasida ishlaydi.");
+    return;
+  }
+  const orders = JSON.parse(localStorage.getItem("uzgamedub_orders_v1") || "[]");
+  const match = orders.find(o => (o.game_id || o.gameId || "") === gameId) || {};
+  const keyVal = match.key || match.license_key || "";
+  const gameDir = localStorage.getItem("uzdub_game_dir_" + gameId) || "";
+  const uzdubPath = localStorage.getItem("uzdub_pack_path_" + gameId) || "";
+  const res = await api.launch_game_with_dub(gameId, uzdubPath, keyVal, gameDir, exeName || "");
+  alert((res && res.message) || "Jarayon boshlandi.");
+};
+</script>
+
 </body>
 </html>
