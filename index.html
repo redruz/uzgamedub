@@ -784,7 +784,7 @@
                     <span>Batafsil</span>
                   </button>
                   ${game.isFree
-                    ? `<button type="button" data-action="get-free" data-id="${game.id}" class="px-3 py-2 rounded-lg bg-[#2dd4bf] hover:bg-[#5eead4] text-[#0d0e12] text-xs font-bold transition">Bepul olish</button><button type="button" class="btn-launch" onclick="window.uzdubLaunchGame && window.uzdubLaunchGame(\'rock-band-simulator\', \'Rock Band Simulator.exe\')">Ishga tushirish</button>`
+                    ? `<button type="button" data-action="get-free" data-id="${game.id}" class="px-3 py-2 rounded-lg bg-[#2dd4bf] hover:bg-[#5eead4] text-[#0d0e12] text-xs font-bold transition">Bepul olish</button>`
                     : `<button type="button" data-action="${inCart ? 'open-cart' : 'add-cart'}" data-id="${game.id}" class="px-3 py-2 rounded-lg ${inCart ? 'bg-[#2dd4bf]/15 hover:bg-[#2dd4bf]/25 text-[#2dd4bf] border border-[#2dd4bf]/40' : 'bg-[#e5a93c] hover:bg-[#eab653] text-[#0d0e12]'} text-xs font-bold transition">${inCart ? 'Savatga' : '+ Savatga'}</button>`}
                 </div>
               </div>
@@ -1078,6 +1078,16 @@
       }
     }
 
+    function maskLicenseKey(k) {
+      const s = String(k || '').trim();
+      if (!s || s.includes('kutilmoqda') || s.includes('BEPUL')) return s;
+      const parts = s.split('-');
+      if (parts.length >= 3) {
+        return parts.map((p, i) => (i === 0 || i === parts.length - 1) ? p : '••••').join('-');
+      }
+      return s.length > 4 ? '••••-' + s.slice(-4) : '••••';
+    }
+
     function renderOrders() {
       const body = document.getElementById('orders-body');
       if (state.orders.length === 0) {
@@ -1097,26 +1107,43 @@
             <span class="px-2 py-0.5 rounded bg-[#2dd4bf]/15 text-[#2dd4bf] font-bold">${order.payment} &bull; ${formatPrice(order.total)}</span>
           </div>
           <div class="space-y-2">
-            ${order.items.map(it => `
+            ${order.items.map(it => {
+              const isFreeItem = Boolean(it.isFree || order.payment === 'Bepul aksiya' || order.total === 0);
+              const isPendingKey = String(it.key || '').includes('kutilmoqda');
+              const gid = it.gameId || (GAMES.find(g => g.title === it.title)?.id || '');
+              return `
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-[#15171e] rounded-xl p-3">
                 <div>
                   <div class="text-sm font-bold text-white">${it.title}</div>
                   <div class="text-xs text-slate-400">${it.edition} nashr (${it.qty} dona)</div>
                 </div>
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
                   ${order.tgUrl ? `
                     <a href="${order.tgUrl}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-[#2dd4bf] hover:bg-[#5eead4] text-[#0d0e12] text-xs font-extrabold transition">
                       Chekni @Sarvar_XD ga yuborish
                     </a>
+                  ` : isFreeItem ? `
+                    <span class="px-2.5 py-1 rounded bg-[#2dd4bf]/15 border border-[#2dd4bf]/30 text-[#2dd4bf] text-xs font-bold">BEPUL &bull; Kalit shart emas</span>
+                    ${window.__UZDUB_DESKTOP_APP__ && gid ? `
+                      <button type="button" data-install-free="${gid}" class="px-3 py-1.5 rounded-lg bg-[#2dd4bf] hover:bg-[#5eead4] text-[#0d0e12] text-xs font-extrabold transition">
+                        O'rnatish
+                      </button>
+                    ` : ''}
+                  ` : isPendingKey ? `
+                    <span class="px-2.5 py-1 rounded bg-[#0d0e12] border border-[#282c3a] text-slate-300 text-xs">${it.key}</span>
                   ` : `
-                    <code class="px-2.5 py-1 rounded bg-[#0d0e12] border border-[#282c3a] text-[#e5a93c] font-mono text-xs">${it.key}</code>
+                    <code class="px-2.5 py-1 rounded bg-[#0d0e12] border border-[#282c3a] text-[#e5a93c] font-mono text-xs" data-masked-key="${maskLicenseKey(it.key)}" data-real-key="${it.key}" data-shown="0">${maskLicenseKey(it.key)}</code>
+                    <button type="button" data-toggle-key="1" class="px-2.5 py-1 rounded-lg bg-[#1b1e28] hover:bg-[#252936] text-slate-200 text-xs font-semibold transition">
+                      Ko'rsatish
+                    </button>
                     <button type="button" data-copy-key="${it.key}" class="px-2.5 py-1 rounded-lg bg-[#1b1e28] hover:bg-[#252936] text-white text-xs font-semibold transition">
                       Nusxalash
                     </button>
                   `}
                 </div>
               </div>
-            `).join('')}
+              `;
+            }).join('')}
           </div>
         </div>
       `).join('');
@@ -1126,24 +1153,38 @@
       if (window.uzdubRequireAuth && !window.uzdubRequireAuth("O'yinni bepul olish uchun avval akkauntingizga kiring.")) return;
       const game = GAMES.find(g => g.id === gameId);
       if (!game) return;
-      const newOrder = {
-        id: Math.floor(100000 + Math.random() * 900000),
-        date: new Date().toLocaleDateString('uz-UZ'),
-        payment: 'Bepul aksiya',
-        total: 0,
-        items: [{
-          title: game.title,
-          edition: 'Bepul',
-          qty: 1,
-          key: generateKey()
-        }]
-      };
-      state.orders.unshift(newOrder);
-      saveState('uzgamedub_orders', state.orders);
-      updateBadges();
+      const alreadyExists = state.orders.some(o =>
+        (o.items || []).some(it => it.gameId === game.id || (it.title === game.title && (it.isFree || o.payment === 'Bepul aksiya')))
+      );
+      if (!alreadyExists) {
+        const newOrder = {
+          id: Math.floor(100000 + Math.random() * 900000),
+          date: new Date().toLocaleDateString('uz-UZ'),
+          payment: 'Bepul aksiya',
+          total: 0,
+          items: [{
+            gameId: game.id,
+            title: game.title,
+            edition: 'Bepul',
+            qty: 1,
+            isFree: true,
+            key: 'BEPUL — kalit shart emas'
+          }]
+        };
+        state.orders.unshift(newOrder);
+        saveState('uzgamedub_orders', state.orders);
+        updateBadges();
+      }
       renderOrders();
+      if (typeof window.uzdubOpenInstaller === 'function') {
+        window.uzdubOpenInstaller(game.id);
+        showToast(`${game.title} — bepul o'rnatishga tayyor! Kalit shart emas.`);
+        return;
+      }
       document.getElementById('orders-modal').classList.remove('hidden');
-      showToast(`${game.title} uchun bepul kalit tayyor!`);
+      showToast(alreadyExists
+        ? `${game.title} allaqachon ro'yxatingizda mavjud (kalit shart emas).`
+        : `${game.title} qo'shildi! UzgameDub ilovasida kalitsiz o'rnatishingiz mumkin.`);
     }
 
     function generateKey() {
@@ -1393,8 +1434,27 @@
         if (e.target === ordersModal) ordersModal.classList.add('hidden');
       });
       document.getElementById('orders-body').addEventListener('click', e => {
-        const btn = e.target.closest('[data-copy-key]');
-        if (btn) copyText(btn.dataset.copyKey);
+        const copyBtn = e.target.closest('[data-copy-key]');
+        if (copyBtn) {
+          copyText(copyBtn.dataset.copyKey);
+          return;
+        }
+        const toggleBtn = e.target.closest('[data-toggle-key]');
+        if (toggleBtn) {
+          const codeEl = toggleBtn.parentElement && toggleBtn.parentElement.querySelector('code[data-real-key]');
+          if (codeEl) {
+            const shown = codeEl.dataset.shown === '1';
+            codeEl.textContent = shown ? codeEl.dataset.maskedKey : codeEl.dataset.realKey;
+            codeEl.dataset.shown = shown ? '0' : '1';
+            toggleBtn.textContent = shown ? "Ko'rsatish" : "Yashirish";
+          }
+          return;
+        }
+        const installBtn = e.target.closest('[data-install-free]');
+        if (installBtn && typeof window.uzdubOpenInstaller === 'function') {
+          ordersModal.classList.add('hidden');
+          window.uzdubOpenInstaller(installBtn.dataset.installFree);
+        }
       });
 
       document.getElementById('detail-modal').addEventListener('click', e => {
@@ -1957,23 +2017,5 @@
       }
     })();
   </script>
-
-<script>
-window.uzdubLaunchGame = async function(gameId, exeName) {
-  const api = window.pywebview && window.pywebview.api;
-  if (!api || !api.launch_game_with_dub) {
-    alert("Ishga tushirish faqat UzgameDub ilovasida ishlaydi.");
-    return;
-  }
-  const orders = JSON.parse(localStorage.getItem("uzgamedub_orders_v1") || "[]");
-  const match = orders.find(o => (o.game_id || o.gameId || "") === gameId) || {};
-  const keyVal = match.key || match.license_key || "";
-  const gameDir = localStorage.getItem("uzdub_game_dir_" + gameId) || "";
-  const uzdubPath = localStorage.getItem("uzdub_pack_path_" + gameId) || "";
-  const res = await api.launch_game_with_dub(gameId, uzdubPath, keyVal, gameDir, exeName || "");
-  alert((res && res.message) || "Jarayon boshlandi.");
-};
-</script>
-
 </body>
 </html>

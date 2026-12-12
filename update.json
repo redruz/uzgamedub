@@ -1,0 +1,9 @@
+{
+  "version": "1.1.0",
+  "url": "https://uzgamedub.vercel.app/downloads/UzgameDub_Setup.exe",
+  "size_mb": 45,
+  "sha256": "",
+  "mode": "installer",
+  "mandatory": false,
+  "notes": "- Yangi kirish ekrani\n- Ilova ichida yangilanishni yuklab olish paneli"
+}
